@@ -4,7 +4,7 @@ A safe, remote checker for **CVE-2026-142748** ("NemesIIS"): an unauthenticated
 code-injection RCE in the ASP.NET runtime compilation pipeline of .NET
 Framework 3.5 and 4.6.2 through 4.8.1, fixed by Microsoft on December 8, 2026.
 A related IIS flaw, CVE-2026-105519, was fixed in an out-of-band update on
-December 10, 2026 — see [Remediation](#remediation).
+December 10, 2026. See [Remediation](#remediation) below.
 
 Written by [ForgePath Security](https://forgepath.com) from our own root-cause
 analysis and lab reproduction. Read the full write-up:
@@ -18,7 +18,7 @@ analysis and lab reproduction. Read the full write-up:
 
 This tool sends a small number of HTTP requests to a target and checks for a
 response header the tool itself asked the target to set. That is the only
-reliable remote signal for this bug — there is no version banner to read
+reliable remote signal for this bug. There is no version banner to read
 instead, so confirming it means exercising it once, minimally.
 
 - It **does** cause the target to compile and run a tiny piece of injected
@@ -27,7 +27,7 @@ instead, so confirming it means exercising it once, minimally.
 - It does **not** execute attacker-supplied commands, does not open a shell,
   does not write files, does not read or exfiltrate data, and does not persist
   anything on the target. There is no command-execution mode in this tool at
-  all — compare that to ForgePath's internal proof-of-concept, built for the
+  all. Compare that to ForgePath's internal proof-of-concept, built for the
   same research and never published, which does demonstrate full command
   execution in our own isolated lab.
 - Each run tries a short, fixed list of in-box Windows file paths (see
@@ -53,8 +53,8 @@ python3 forgepath_nemesiis_check.py https://example.com -v
 python3 forgepath_nemesiis_check.py --targets-file hosts.txt --json > results.jsonl
 ```
 
-`--targets-file` takes one host per line (`#` comments allowed) — handy for
-checking a list of your own assets in one run.
+`--targets-file` takes one host per line (`#` comments allowed), which is
+handy for checking a list of your own assets in one run.
 
 ### Exit codes (for scripts and CI)
 
@@ -84,7 +84,7 @@ A "not confirmed" result does not guarantee a host is patched. Reasons a
 genuinely vulnerable host might not respond to this tool:
 
 - Any application on the site declares `<httpRuntime targetFramework="4.6.2"` or
-  later — this disables the legacy path handling the exploit chain relies on.
+  later. This disables the legacy path handling the exploit chain relies on.
 - A WAF, reverse proxy, or load balancer normalizes or rejects the unusual
   characters the request needs.
 - The six in-box file paths this tool tries don't match the target's exact
@@ -125,12 +125,10 @@ write-up, with our own before/after patch diff, is on the ForgePath blog
 
 ## Credits
 
-Built by ForgePath Security from our own lab reproduction and patch diff.
-The general technique — a marker response header as remote proof for this
-specific CVE — is the same approach used in public write-ups on this bug,
-including Ahmed Memon's analysis and the `mainaamos/cve-2026-142748` and
-`quantum-hacker0/blog-labs` repositories. We read those as reference; this
-tool's code is our own.
+This tool was built by ForgePath Security for our own lab reproduction and
+patch diff work. The general technique uses a marker response header as
+proof for this specific exploit, which is the same approach used in public
+write-ups on this bug.
 
 ## License
 
